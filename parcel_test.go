@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -48,7 +49,7 @@ func TestAddGetDelete(t *testing.T) {
 	// проверьте, что значения всех полей в полученном объекте совпадают со значениями полей в переменной parcel
 	stored, err := store.Get(parcel.Number)
 	require.NoError(t, err, "failed to get parcel %d", parcel.Number)
-	require.Equal(t, parcel, stored, "mismatch for parcel %d", parcel.Number)
+	assert.Equal(t, parcel, stored, "mismatch for parcel %d", parcel.Number)
 	// delete
 	// удалите добавленную посылку, убедитесь в отсутствии ошибки
 	// проверьте, что посылку больше нельзя получить из БД
@@ -80,7 +81,7 @@ func TestSetAddress(t *testing.T) {
 	// получите добавленную посылку и убедитесь, что адрес обновился
 	stored, err := store.Get(parcel.Number)
 	require.NoError(t, err, "error when receiving the parcel ID=%d after updating the address", parcel.Number)
-	require.Equal(t, newAddress, stored.Address, "address not updated for parcel %d", parcel.Number)
+	assert.Equal(t, newAddress, stored.Address, "address not updated for parcel %d", parcel.Number)
 
 	err = store.Delete(parcel.Number)
 	require.NoError(t, err, "failed to delete parcel %d", parcel.Number)
@@ -109,7 +110,7 @@ func TestSetStatus(t *testing.T) {
 	// получите добавленную посылку и убедитесь, что статус обновился
 	stored, err := store.Get(parcel.Number)
 	require.NoError(t, err, "error when receiving the parcel ID=%d after updating the status", parcel.Number)
-	require.Equal(t, parcel.Status, stored.Status)
+	assert.Equal(t, parcel.Status, stored.Status)
 
 	err = store.Delete(parcel.Number)
 	require.NoError(t, err, "failed to delete parcel %d", parcel.Number)
@@ -153,7 +154,7 @@ func TestGetByClient(t *testing.T) {
 	// убедитесь в отсутствии ошибки
 	// убедитесь, что количество полученных посылок совпадает с количеством добавленных
 	require.NoError(t, err, "error when receiving parcels for the customer %d", client)
-	require.Equal(t, len(storedParcels), len(parcels), "the number of parcels received (%d) does not match the expected (%d) for the customer %d",
+	assert.Equal(t, len(storedParcels), len(parcels), "the number of parcels received (%d) does not match the expected (%d) for the customer %d",
 		len(storedParcels), len(parcels), client)
 	// check
 
@@ -162,10 +163,10 @@ func TestGetByClient(t *testing.T) {
 	// убедитесь, что значения полей полученных посылок заполнены верно
 	for _, stored := range storedParcels {
 		expected, ok := parcelMap[stored.Number]
-		require.True(t, ok, "package number %d was not found in the original set (customer=%d)", stored.Number, client)
-		require.Equal(t, expected.Client, stored.Client, "the Client field does not match for parcel %d: expected=%d, actual=%d", stored.Number, expected.Client, stored.Client)
-		require.Equal(t, expected.Address, stored.Address, "the Address field does not match for parcel %d: expected='%s', actual='%s'", stored.Number, expected.Address, stored.Address)
-		require.Equal(t, expected.Status, stored.Status, "the Status field does not match for parcel %d: expected='%s', actual='%s'", stored.Number, expected.Status, stored.Status)
+		assert.True(t, ok, "package number %d was not found in the original set (customer=%d)", stored.Number, client)
+		assert.Equal(t, expected.Client, stored.Client, "the Client field does not match for parcel %d: expected=%d, actual=%d", stored.Number, expected.Client, stored.Client)
+		assert.Equal(t, expected.Address, stored.Address, "the Address field does not match for parcel %d: expected='%s', actual='%s'", stored.Number, expected.Address, stored.Address)
+		assert.Equal(t, expected.Status, stored.Status, "the Status field does not match for parcel %d: expected='%s', actual='%s'", stored.Number, expected.Status, stored.Status)
 	}
 	for i := 0; i < len(parcels); i++ {
 		err = store.Delete(parcels[i].Number)
